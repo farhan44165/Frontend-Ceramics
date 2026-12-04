@@ -542,7 +542,7 @@ export default function CeramicScene3D({
         <Canvas
           shadows
           frameloop={isInViewport ? 'always' : 'demand'}
-          dpr={compact ? [1, 1.5] : [1, 2]}
+          dpr={compact ? [1, 1.25] : [1, 1.5]}
           gl={{ antialias: true, alpha: true }}
           camera={cameraConfig}
           style={{ width: '100%', height: '100%' }}
@@ -553,8 +553,8 @@ export default function CeramicScene3D({
             position={[4, 6, 5]}
             intensity={1.6}
             castShadow
-            shadow-mapSize-width={1024}
-            shadow-mapSize-height={1024}
+            shadow-mapSize-width={512}
+            shadow-mapSize-height={512}
           />
           <directionalLight position={[-4, 3, 4]} intensity={0.85} color="#EBF2F7" />
           <directionalLight position={[0, 4, -5]} intensity={0.75} color="#F7FAFC" />

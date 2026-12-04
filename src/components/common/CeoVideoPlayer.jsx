@@ -58,6 +58,7 @@ export default function CeoVideoPlayer({ videoUrl, posterUrl, ceoName, ceoTitle 
         poster={posterUrl || undefined}
         controls
         playsInline
+        preload="none"
         className="aspect-video w-full bg-cobalt-ink object-contain"
       />
     </div>
