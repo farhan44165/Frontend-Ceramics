@@ -3,6 +3,8 @@ const imageAssets = import.meta.glob('../assets/IMG *.WEBP', {
   import: 'default',
 });
 
+import shiningMugUrl from '../assets/shining_mug.glb?url';
+
 const catalog = [
   {
     id: 'solstice-azure-pitcher-mx8o2p3z',
@@ -197,6 +199,7 @@ const catalog = [
     description: 'Created with high quality material including shining clay that makes it more beautiful.',
     details: '',
     images: ['IMG 14.1.WEBP'],
+    modelAsset: 'shining_mug.glb',
   },
 ];
 
@@ -211,6 +214,13 @@ export const FRONTEND_PRODUCTS = orderedCatalog.map((product) => {
     return { id: `img-${index + 1}`, type: 'image', url };
   });
   const images = media.map((item) => item.url);
+  const model3dUrl = product.modelAsset === 'shining_mug.glb'
+    ? shiningMugUrl
+    : '';
+
+  if (model3dUrl) {
+    media.push({ id: 'model-0', type: 'glb', url: model3dUrl });
+  }
 
   return {
     ...product,
@@ -218,8 +228,8 @@ export const FRONTEND_PRODUCTS = orderedCatalog.map((product) => {
     images,
     price: null,
     inStock: true,
-    model3dUrl: '',
+    model3dUrl,
     image3dUrl: '',
-    model3dType: 'none',
+    model3dType: model3dUrl ? 'glb' : 'none',
   };
 });

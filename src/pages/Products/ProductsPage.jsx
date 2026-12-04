@@ -51,12 +51,12 @@ export default function ProductsPage() {
         </p>
 
         <div className="mt-8 rounded-2xl border border-slate-rim bg-porcelain-light/70 p-3 sm:p-4">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div className="min-w-0 flex-1">
+          <div className="flex flex-col gap-3">
+            <div className="min-w-0">
               <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-cobalt-ink-muted">
                 Filter by category
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {categories.map((category) => (
                   <button
                     key={category}
@@ -111,7 +111,7 @@ export default function ProductsPage() {
               </div>
             </div>
 
-            <label className="relative w-full md:max-w-72">
+            <label className="relative w-full">
               <span className="sr-only">Search products</span>
               <svg
                 aria-hidden="true"

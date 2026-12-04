@@ -33,6 +33,7 @@ function buildProductWhatsAppUrl(product, settings) {
 function ProductDetailsContent({ id }) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const [mediaDirection, setMediaDirection] = useState('next');
 
   const products = useSelector((state) => state.products.items);
   const isHydratingProducts = useSelector((state) => state.products.isHydrating);
@@ -90,6 +91,16 @@ function ProductDetailsContent({ id }) {
   const isFavorite = favoriteIds.includes(product.id);
   const relatedProducts = products.filter((p) => p.id !== product.id).slice(0, 3);
   const whatsappInquiryUrl = buildProductWhatsAppUrl(product, siteSettings);
+  const handlePrevMedia = () => {
+    if (mediaList.length < 2) return;
+    setMediaDirection('prev');
+    setSelectedIdx((safeIdx - 1 + mediaList.length) % mediaList.length);
+  };
+  const handleNextMedia = () => {
+    if (mediaList.length < 2) return;
+    setMediaDirection('next');
+    setSelectedIdx((safeIdx + 1) % mediaList.length);
+  };
 
   return (
     <div className="mx-auto max-w-7xl overflow-x-hidden px-4 py-10 sm:px-6 lg:px-8">
@@ -157,46 +168,83 @@ function ProductDetailsContent({ id }) {
           </div>
 
           <div className="space-y-4">
-            {isViewing3d && activeMedia ? (
-              <div className="rounded-3xl border border-slate-rim bg-porcelain p-2.5 sm:p-3">
-                <Suspense
-                  fallback={
-                    <Scene3DLoader
-                      className="h-[320px] w-full sm:h-[440px]"
-                      label={`Loading ${product.name} in 3D...`}
-                    />
-                  }
+            <div className="relative">
+              {isViewing3d && activeMedia ? (
+                <div
+                  key={activeMedia.url}
+                  className={`rounded-3xl border border-slate-rim bg-porcelain p-2.5 sm:p-3 ${
+                    mediaDirection === 'next'
+                      ? 'ceramic-slide-fade-next'
+                      : 'ceramic-slide-fade-prev'
+                  }`}
                 >
-                  <CeramicScene3D
-                    key={activeMedia.url}
-                    mode="single"
-                    model3dType={activeMedia.type === 'glb' ? 'glb' : 'image3d'}
-                    model3dUrl={activeMedia.type === 'glb' ? activeMedia.url : ''}
-                    image3dUrl={activeMedia.type === 'image3d' ? activeMedia.url : ''}
-                    productName={product.name}
-                    className="h-[320px] w-full sm:h-[440px]"
-                  />
-                </Suspense>
-              </div>
-            ) : (
-              <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-3xl border border-slate-rim bg-porcelain p-3 shadow-warm">
-                {activeMedia?.url ? (
-                  <ShimmerImage
-                    src={activeMedia.url}
-                    alt={`${product.name} view ${safeIdx + 1}`}
-                    loading="eager"
-                    decoding="async"
-                    wrapperClassName="relative h-full w-full overflow-hidden rounded-2xl"
-                    shimmerClassName="rounded-2xl"
-                    className="h-full w-full rounded-2xl object-contain"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-2xl bg-porcelain-light text-sm text-cobalt-ink-muted">
-                    No product media uploaded yet
-                  </div>
-                )}
-              </div>
-            )}
+                  <Suspense
+                    fallback={
+                      <Scene3DLoader
+                        className="h-[320px] w-full sm:h-[440px]"
+                        label={`Loading ${product.name} in 3D...`}
+                      />
+                    }
+                  >
+                    <CeramicScene3D
+                      key={activeMedia.url}
+                      mode="single"
+                      model3dType={activeMedia.type === 'glb' ? 'glb' : 'image3d'}
+                      model3dUrl={activeMedia.type === 'glb' ? activeMedia.url : ''}
+                      image3dUrl={activeMedia.type === 'image3d' ? activeMedia.url : ''}
+                      productName={product.name}
+                      className="h-[320px] w-full sm:h-[440px]"
+                    />
+                  </Suspense>
+                </div>
+              ) : (
+                <div
+                  key={activeMedia?.url || 'empty-product-media'}
+                  className={`flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-3xl border border-slate-rim bg-porcelain p-3 shadow-warm ${
+                    mediaDirection === 'next'
+                      ? 'ceramic-slide-fade-next'
+                      : 'ceramic-slide-fade-prev'
+                  }`}
+                >
+                  {activeMedia?.url ? (
+                    <ShimmerImage
+                      src={activeMedia.url}
+                      alt={`${product.name} view ${safeIdx + 1}`}
+                      loading="eager"
+                      decoding="async"
+                      wrapperClassName="relative h-full w-full overflow-hidden rounded-2xl"
+                      shimmerClassName="rounded-2xl"
+                      className="h-full w-full rounded-2xl object-contain"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center rounded-2xl bg-porcelain-light text-sm text-cobalt-ink-muted">
+                      No product media uploaded yet
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {mediaList.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handlePrevMedia}
+                    aria-label="Previous product view"
+                    className="absolute left-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-rim bg-porcelain-light/95 text-sm font-semibold text-cobalt-ink shadow-sm backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:border-azure-glaze hover:bg-azure-glaze hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azure-glaze sm:left-3 sm:h-9 sm:w-9"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextMedia}
+                    aria-label="Next product view"
+                    className="absolute right-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-rim bg-porcelain-light/95 text-sm font-semibold text-cobalt-ink shadow-sm backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:border-azure-glaze hover:bg-azure-glaze hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azure-glaze sm:right-3 sm:h-9 sm:w-9"
+                  >
+                    ›
+                  </button>
+                </>
+              )}
+            </div>
 
             {mediaList.length > 1 && (
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
@@ -204,7 +252,10 @@ function ProductDetailsContent({ id }) {
                   <button
                     key={item.id || `${item.url}-${idx}`}
                     type="button"
-                    onClick={() => setSelectedIdx(idx)}
+                    onClick={() => {
+                      setMediaDirection(idx >= safeIdx ? 'next' : 'prev');
+                      setSelectedIdx(idx);
+                    }}
                     className={`relative aspect-[4/3] overflow-hidden rounded-2xl border-2 bg-porcelain p-1 transition ${
                       idx === safeIdx
                         ? 'border-azure-glaze shadow'

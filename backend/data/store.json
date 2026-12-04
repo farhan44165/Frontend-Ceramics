@@ -496,7 +496,7 @@
       "dimensions": "22 cm H × 14 cm Ø",
       "material": "High-Fire Stoneware",
       "glaze": "Warm Satin Clay",
-      "model3dUrl": "/uploads/models/soviet_mug-mx8x3czf-t7gd.glb",
+      "model3dUrl": "/uploads/models/shining_mug.glb",
       "image3dUrl": "",
       "inStock": true,
       "description": "Created with high quality material including shining clay that makes it more beautiful.",
@@ -506,19 +506,9 @@
       "id": "shining-mug-mx7q2duv",
       "media": [
         {
-          "id": "glb-mx8x3czi-axa8",
+          "id": "glb-shining-mug",
           "type": "glb",
-          "url": "/uploads/models/soviet_mug-mx8x3czf-t7gd.glb"
-        },
-        {
-          "id": "glb-mx8x439b-aqfo",
-          "type": "glb",
-          "url": "/uploads/models/classic_red_coffee_mug-mx8x4397-leqo.glb"
-        },
-        {
-          "id": "glb-mx8x43ae-t59d",
-          "type": "glb",
-          "url": "/uploads/models/coffee_cup-mx8x43a9-0o5r.glb"
+          "url": "/uploads/models/shining_mug.glb"
         }
       ]
     }
