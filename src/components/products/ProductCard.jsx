@@ -60,6 +60,25 @@ function ProductCard({ product }) {
     pointerStartRef.current = { x: e.clientX, y: e.clientY };
   };
 
+  const handleStagePointerUp = (e) => {
+    const start = pointerStartRef.current;
+    if (!start || e.pointerType !== 'touch' || activeMedia?.type !== 'image' || mediaList.length <= 1) {
+      return;
+    }
+
+    const deltaX = e.clientX - start.x;
+    const deltaY = e.clientY - start.y;
+    if (Math.abs(deltaX) < 40 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+
+    setActiveIdx((prev) =>
+      deltaX < 0 ? (prev + 1) % mediaList.length : (prev - 1 + mediaList.length) % mediaList.length
+    );
+  };
+
+  const handleStagePointerCancel = () => {
+    pointerStartRef.current = null;
+  };
+
   const handlePrevMedia = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -77,6 +96,7 @@ function ProductCard({ product }) {
   const handleStageClick = (e) => {
     if (e.target.closest('button')) return;
     const start = pointerStartRef.current;
+    pointerStartRef.current = null;
     if (start) {
       const moved = Math.hypot(e.clientX - start.x, e.clientY - start.y);
       if (moved > 6) return;
@@ -91,8 +111,10 @@ function ProductCard({ product }) {
       {/* Visual Preview Stage: Smooth Auto-Crossfade Photos or Live 3D View */}
       <div
         onPointerDown={handleStagePointerDown}
+        onPointerUp={handleStagePointerUp}
+        onPointerCancel={handleStagePointerCancel}
         onClick={handleStageClick}
-        className="relative flex aspect-[4/3] cursor-pointer items-center justify-center overflow-hidden bg-porcelain-light"
+        className="relative flex aspect-[4/3] cursor-pointer items-center justify-center overflow-hidden bg-porcelain-light touch-pan-y"
       >
         {activeMedia?.type === 'glb' ? (
           <Suspense fallback={<Scene3DLoader compact className="h-full w-full rounded-none" />}>
@@ -159,13 +181,24 @@ function ProductCard({ product }) {
           type="button"
           onClick={handleFavorite}
           aria-label={isFavorite ? 'Remove from favorites' : 'Save to favorites'}
-          className={`absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-slate-rim shadow-sm backdrop-blur-sm transition-all duration-200 hover:scale-110 ${
+          className={`absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-slate-rim shadow-md backdrop-blur-sm transition-all duration-200 hover:scale-110 sm:right-3 sm:top-3 ${
             isFavorite
               ? 'animate-heart-pop bg-azure-glaze text-white shadow-[0_4px_12px_-2px_rgba(28,153,237,0.5)]'
               : 'bg-porcelain-light/95 text-cobalt-ink hover:bg-azure-glaze hover:text-white'
           }`}
         >
-          ♥
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-4 w-4"
+            fill={isFavorite ? 'currentColor' : 'none'}
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+          </svg>
         </button>
 
         {/* Previous & Next navigation buttons when multiple views exist */}
@@ -175,7 +208,7 @@ function ProductCard({ product }) {
               type="button"
               onClick={handlePrevMedia}
               aria-label="Previous photo"
-              className="absolute left-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-rim bg-porcelain-light/95 text-sm font-semibold text-cobalt-ink opacity-90 shadow-sm backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:border-azure-glaze hover:bg-azure-glaze hover:text-white focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+              className="absolute left-2.5 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-rim bg-porcelain-light/95 text-sm font-semibold text-cobalt-ink opacity-90 shadow-sm backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:border-azure-glaze hover:bg-azure-glaze hover:text-white focus-visible:opacity-100 sm:flex md:opacity-0 md:group-hover:opacity-100"
             >
               ‹
             </button>
@@ -183,7 +216,7 @@ function ProductCard({ product }) {
               type="button"
               onClick={handleNextMedia}
               aria-label="Next photo"
-              className="absolute right-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-rim bg-porcelain-light/95 text-sm font-semibold text-cobalt-ink opacity-90 shadow-sm backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:border-azure-glaze hover:bg-azure-glaze hover:text-white focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+              className="absolute right-2.5 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-rim bg-porcelain-light/95 text-sm font-semibold text-cobalt-ink opacity-90 shadow-sm backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:border-azure-glaze hover:bg-azure-glaze hover:text-white focus-visible:opacity-100 sm:flex md:opacity-0 md:group-hover:opacity-100"
             >
               ›
             </button>
@@ -192,10 +225,19 @@ function ProductCard({ product }) {
 
         {/* Subtle indicator dots when multiple items exist */}
         {mediaList.length > 1 && (
-          <div className="absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-slate-rim/60 bg-porcelain-light/90 px-2.5 py-1 shadow-sm backdrop-blur-sm">
+          <div className="pointer-events-none absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-slate-rim/60 bg-porcelain-light/90 px-2.5 py-1 shadow-sm backdrop-blur-sm sm:pointer-events-auto">
+            {mediaList.map((m, idx) => (
+              <span
+                key={`mobile-${m.id || idx}`}
+                aria-hidden="true"
+                className={`h-1.5 rounded-full sm:hidden ${
+                  idx === safeIdx ? 'w-4 bg-azure-glaze' : 'w-1.5 bg-slate-rim'
+                }`}
+              />
+            ))}
             {mediaList.map((m, idx) => (
               <button
-                key={m.id || idx}
+                key={`desktop-${m.id || idx}`}
                 type="button"
                 onClick={(e) => {
                   e.preventDefault();
@@ -203,7 +245,7 @@ function ProductCard({ product }) {
                   setActiveIdx(idx);
                 }}
                 aria-label={`View media ${idx + 1}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
+                className={`hidden h-1.5 rounded-full transition-all duration-300 sm:block ${
                   idx === safeIdx ? 'w-4 bg-azure-glaze' : 'w-1.5 bg-slate-rim hover:bg-cobalt-ink-muted'
                 }`}
               />
@@ -213,38 +255,38 @@ function ProductCard({ product }) {
       </div>
 
       {/* Product Metadata & Link */}
-      <Link to={`/products/${product.id}`} className="flex flex-1 flex-col p-5">
-        <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-azure-glaze">
+      <Link to={`/products/${product.id}`} className="flex flex-1 flex-col p-3 sm:p-5">
+        <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-azure-glaze sm:text-[11px]">
           <span>{product.category}</span>
           {mediaList.length > 1 ? (
-            <span className="font-medium normal-case tracking-normal text-cobalt-ink-muted">
+            <span className="hidden font-medium normal-case tracking-normal text-cobalt-ink-muted sm:inline">
               {allStaticImages ? `${mediaList.length} photos` : `${mediaList.length} views`}
             </span>
           ) : isViewing3d ? (
-            <span className="font-medium normal-case tracking-normal text-cobalt-ink-muted">
+            <span className="hidden font-medium normal-case tracking-normal text-cobalt-ink-muted sm:inline">
               {activeMedia.type === 'glb' ? 'Interactive 3D' : '3D Tilt View'}
             </span>
           ) : null}
         </div>
 
         <div className="mt-1 flex items-start justify-between gap-3">
-          <h3 className="line-clamp-2 font-serif text-xl font-semibold leading-snug text-cobalt-ink">
+          <h3 className="line-clamp-2 font-serif text-base font-semibold leading-snug text-cobalt-ink sm:text-xl">
             {product.name}
           </h3>
           {hasProductPrice(product.price) && (
-            <span className="shrink-0 rounded-full border border-slate-rim bg-porcelain-light px-2.5 py-0.5 text-sm font-bold text-cobalt-ink">
+            <span className="hidden shrink-0 rounded-full border border-slate-rim bg-porcelain-light px-2.5 py-0.5 text-sm font-bold text-cobalt-ink sm:inline-flex">
               {formatPKR(product.price)}
             </span>
           )}
         </div>
 
-        <div className="mt-2 flex-1">
+        <div className="mt-2 hidden flex-1 sm:block">
           <p className="line-clamp-2 text-sm leading-relaxed text-cobalt-ink-muted">
             {product.description}
           </p>
         </div>
 
-        <div className="mt-4 flex items-center justify-between border-t border-slate-rim/70 pt-3 text-xs text-cobalt-ink-muted">
+        <div className="mt-4 hidden items-center justify-between border-t border-slate-rim/70 pt-3 text-xs text-cobalt-ink-muted sm:flex">
           <span className="truncate pr-2">{product.glaze}</span>
           <span className="shrink-0 font-semibold text-azure-glaze group-hover:underline">
             Explore →

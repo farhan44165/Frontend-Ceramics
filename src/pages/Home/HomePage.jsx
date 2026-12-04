@@ -206,7 +206,7 @@ export default function HomePage() {
           </div>
 
           {isHydratingProducts ? (
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
               {Array.from({ length: 4 }).map((_, idx) => (
                 <ProductCardSkeleton key={idx} />
               ))}
@@ -222,7 +222,7 @@ export default function HomePage() {
               </p>
             </div>
           ) : (
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
               {displayProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
