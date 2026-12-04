@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { toggleFavorite } from '../../features/favorites/favoritesSlice';
@@ -10,56 +10,22 @@ import ShimmerImage from '../common/ShimmerImage';
 
 const CeramicScene3D = lazy(() => import('../common/CeramicScene3D'));
 
-export default function ProductCard({ product }) {
+function ProductCard({ product }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const favoriteIds = useSelector((state) => state.favorites.ids);
-  const isFavorite = favoriteIds.includes(product.id);
+  const isFavorite = useSelector((state) => state.favorites.ids.includes(product.id));
 
   const mediaList = getProductMediaList(product);
   const first3dIdx = mediaList.findIndex((m) => m.type === 'glb' || m.type === 'image3d');
   const has3d = first3dIdx !== -1;
   const allStaticImages = mediaList.every((m) => m.type === 'image');
-  const imageIndicesKey = mediaList
-    .map((m, idx) => (m.type === 'image' ? idx : -1))
-    .filter((i) => i !== -1)
-    .join(',');
 
   const [activeIdx, setActiveIdx] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
   const pointerStartRef = useRef(null);
 
   const safeIdx = mediaList.length > 0 ? activeIdx % mediaList.length : 0;
   const activeMedia = mediaList[safeIdx] || null;
   const isViewing3d = activeMedia?.type === 'glb' || activeMedia?.type === 'image3d';
-
-  // Auto-rotate photo slides independently per card with random delays & random next slide so cards never switch in sync
-  useEffect(() => {
-    const imageIndices = imageIndicesKey ? imageIndicesKey.split(',').map(Number) : [];
-    if (imageIndices.length <= 1 || isViewing3d || isHovered) return undefined;
-
-    let timerId;
-    const scheduleNext = (isFirstTick) => {
-      const delay = isFirstTick
-        ? 2200 + Math.floor(Math.random() * 5200)
-        : 4500 + Math.floor(Math.random() * 4800);
-
-      timerId = window.setTimeout(() => {
-        if (!document.hidden) {
-          setActiveIdx((prev) => {
-            const current = mediaList.length > 0 ? prev % mediaList.length : 0;
-            const candidates = imageIndices.filter((idx) => idx !== current);
-            if (candidates.length === 0) return current;
-            return candidates[Math.floor(Math.random() * candidates.length)];
-          });
-        }
-        scheduleNext(false);
-      }, delay);
-    };
-
-    scheduleNext(true);
-    return () => window.clearTimeout(timerId);
-  }, [imageIndicesKey, mediaList.length, isViewing3d, isHovered]);
 
   const handleFavorite = (e) => {
     e.preventDefault();
@@ -120,8 +86,6 @@ export default function ProductCard({ product }) {
 
   return (
     <article
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
       className="group flex flex-col overflow-hidden rounded-2xl border border-slate-rim bg-porcelain transition duration-300 hover:-translate-y-1 hover:border-azure-glaze hover:shadow-warm"
     >
       {/* Visual Preview Stage: Smooth Auto-Crossfade Photos or Live 3D View */}
@@ -154,25 +118,19 @@ export default function ProductCard({ product }) {
           </Suspense>
         ) : mediaList.length > 0 ? (
           <div className="relative h-full w-full overflow-hidden p-3">
-            {mediaList.map((item, idx) =>
-              item.type === 'image' ? (
-                <div
-                  key={item.id || `${item.url}-${idx}`}
-                  className={`ceramic-slide-fade absolute inset-3 flex items-center justify-center ${
-                    idx === safeIdx ? 'scale-100 opacity-100' : 'pointer-events-none scale-[1.03] opacity-0'
-                  }`}
-                >
-                  <ShimmerImage
-                    src={item.url}
-                    alt={`${product.name} view ${idx + 1}`}
-                    loading="lazy"
-                    decoding="async"
-                    wrapperClassName="relative h-full w-full overflow-hidden rounded-xl"
-                    className="h-full w-full rounded-xl object-contain transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                  />
-                </div>
-              ) : null
-            )}
+            <div
+              key={activeMedia?.id || activeMedia?.url}
+              className="ceramic-slide-fade absolute inset-3 flex items-center justify-center"
+            >
+              <ShimmerImage
+                src={activeMedia?.url}
+                alt={`${product.name} view ${safeIdx + 1}`}
+                loading="lazy"
+                decoding="async"
+                wrapperClassName="relative h-full w-full overflow-hidden rounded-xl"
+                className="h-full w-full rounded-xl object-contain transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              />
+            </div>
           </div>
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-porcelain px-3 text-center text-xs text-cobalt-ink-muted">
@@ -296,3 +254,5 @@ export default function ProductCard({ product }) {
     </article>
   );
 }
+
+export default memo(ProductCard);

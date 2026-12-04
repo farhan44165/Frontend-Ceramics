@@ -17,17 +17,18 @@ export default function ToastBanner() {
   const isError = toast.type === 'error';
 
   return (
-    <div className="fixed left-1/2 top-20 z-50 -translate-x-1/2 px-4">
+    <div className="fixed inset-x-4 bottom-24 z-50 flex justify-center sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-20 sm:-translate-x-1/2 sm:px-4">
       <div
-        className={`animate-toast-pop flex items-center gap-3 rounded-full px-5 py-2.5 text-sm font-medium shadow-xl ${
+        role="status"
+        className={`animate-toast-pop flex w-full max-w-sm items-start justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-medium shadow-xl sm:w-max sm:items-center ${
           isError ? 'bg-red-700 text-porcelain-light' : 'bg-cobalt-ink text-porcelain-light'
         }`}
       >
-        <span>{toast.message}</span>
+        <span className="min-w-0 flex-1 break-words">{toast.message}</span>
         <button
           type="button"
           onClick={() => dispatch(clearToast())}
-          className="text-xs opacity-75 hover:opacity-100"
+          className="shrink-0 text-xs opacity-75 hover:opacity-100"
           aria-label="Dismiss notification"
         >
           ✕

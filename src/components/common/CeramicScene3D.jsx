@@ -155,7 +155,6 @@ function CeramicVessel({
   autoSpin = true,
 }) {
   const groupRef = useRef(null);
-
   const geometry = useMemo(() => {
     const points = getVesselProfile(shape);
     const lathe = new THREE.LatheGeometry(points, 80);
@@ -221,9 +220,8 @@ function CeramicVessel({
 /**
  * Renders an already-parsed glTF scene, safely auto-centered and auto-scaled to fit the frame.
  */
-function ParsedModelMesh({ scene, autoSpin = true, onMeasure }) {
+function ParsedModelMesh({ scene, onMeasure, autoSpin = true }) {
   const groupRef = useRef(null);
-
   const { scaleFactor, centerOffset } = useMemo(() => {
     scene.traverse((child) => {
       if (child.isMesh) {
@@ -386,13 +384,18 @@ export default function CeramicScene3D({
   const useUploadedGlb = mode !== 'trio' && model3dType === 'glb' && Boolean(trimmedModelUrl);
 
   const containerRef = useRef(null);
-  const [isInViewport, setIsInViewport] = useState(true);
+  const completedGlbUrlRef = useRef('');
+  const [isInViewport, setIsInViewport] = useState(
+    () => !compact || typeof IntersectionObserver === 'undefined'
+  );
   const [glbState, setGlbState] = useState({ url: '', scene: null, error: '' });
   const [shadowY, setShadowY] = useState(-0.82);
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    if (!el) return undefined;
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         setIsInViewport(Boolean(entry?.isIntersecting));
@@ -404,7 +407,8 @@ export default function CeramicScene3D({
   }, []);
 
   useEffect(() => {
-    if (!useUploadedGlb || !canUseWebGL) return undefined;
+    if (!useUploadedGlb || !canUseWebGL || !isInViewport) return undefined;
+    if (completedGlbUrlRef.current === trimmedModelUrl) return undefined;
 
     let cancelled = false;
     const abortController = new AbortController();
@@ -421,6 +425,7 @@ export default function CeramicScene3D({
         const handleLoaded = (gltf) => {
           if (cancelled) return;
           if (!gltf?.scene) {
+            completedGlbUrlRef.current = trimmedModelUrl;
             setGlbState({
               url: trimmedModelUrl,
               scene: null,
@@ -428,11 +433,13 @@ export default function CeramicScene3D({
             });
             return;
           }
+          completedGlbUrlRef.current = trimmedModelUrl;
           setGlbState({ url: trimmedModelUrl, scene: gltf.scene, error: '' });
         };
 
         const handleFailure = (err) => {
           if (cancelled) return;
+          completedGlbUrlRef.current = trimmedModelUrl;
           const rawMsg = err?.message || String(err || '');
           const friendlyMsg =
             rawMsg.includes('Failed to fetch') || rawMsg.includes('404')
@@ -464,6 +471,7 @@ export default function CeramicScene3D({
         }
       } catch (err) {
         if (!cancelled && err?.name !== 'AbortError') {
+          completedGlbUrlRef.current = trimmedModelUrl;
           setGlbState({
             url: trimmedModelUrl,
             scene: null,
@@ -479,7 +487,7 @@ export default function CeramicScene3D({
       cancelled = true;
       abortController.abort();
     };
-  }, [useUploadedGlb, trimmedModelUrl, canUseWebGL]);
+  }, [useUploadedGlb, trimmedModelUrl, canUseWebGL, isInViewport]);
 
   if (mode !== 'trio' && model3dType === 'image3d' && image3dUrl) {
     return (
@@ -518,11 +526,16 @@ export default function CeramicScene3D({
   const loadedScene = useUploadedGlb ? activeGlbMatch?.scene : null;
   if (useUploadedGlb && !loadedScene) {
     return (
-      <Scene3DLoader
-        compact={compact}
-        className={className}
-        label={productName ? `Loading ${productName} in 3D...` : 'Loading 3D ceramic...'}
-      />
+      <div
+        ref={containerRef}
+        className={`${className} relative w-full max-w-full min-w-0 overflow-hidden rounded-2xl`}
+      >
+        <Scene3DLoader
+          compact={compact}
+          className="h-full w-full rounded-none"
+          label={productName ? `Loading ${productName} in 3D...` : 'Loading 3D ceramic...'}
+        />
+      </div>
     );
   }
 
@@ -532,6 +545,7 @@ export default function CeramicScene3D({
       : compact
         ? { position: [0, 0.72, 3.35], fov: 34 }
         : { position: [0, 0.8, 3.75], fov: 36 };
+  const animateScene = !compact;
 
   return (
     <WebGLErrorBoundary key={`${model3dType}-${trimmedModelUrl.slice(-32) || shape}`}>
@@ -541,7 +555,7 @@ export default function CeramicScene3D({
       >
         <Canvas
           shadows
-          frameloop={isInViewport ? 'always' : 'demand'}
+          frameloop={animateScene ? 'always' : 'demand'}
           dpr={compact ? [1, 1.25] : [1, 1.5]}
           gl={{ antialias: true, alpha: true }}
           camera={cameraConfig}
@@ -575,11 +589,11 @@ export default function CeramicScene3D({
             </Float>
           ) : useUploadedGlb && loadedScene ? (
             <Float speed={1.1} rotationIntensity={0.08} floatIntensity={0.12}>
-              <ParsedModelMesh scene={loadedScene} onMeasure={setShadowY} />
+              <ParsedModelMesh scene={loadedScene} onMeasure={setShadowY} autoSpin={animateScene} />
             </Float>
           ) : (
             <Float speed={1.4} rotationIntensity={0.16} floatIntensity={0.22}>
-              <CeramicVessel shape={shape} color={color} scale={1.0} position={[0, -0.75, 0]} />
+              <CeramicVessel shape={shape} color={color} scale={1.0} position={[0, -0.75, 0]} autoSpin={animateScene} />
             </Float>
           )}
 
