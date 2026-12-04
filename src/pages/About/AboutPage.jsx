@@ -1,15 +1,9 @@
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import CeoVideoPlayer from '../../components/common/CeoVideoPlayer';
-import ShimmerImage from '../../components/common/ShimmerImage';
 
 export default function AboutPage() {
   const settings = useSelector((state) => state.ui.siteSettings);
-  const products = useSelector((state) => state.products.items);
-
-  const uploadedGallery = products
-    .flatMap((p) => (Array.isArray(p.images) ? p.images : []))
-    .slice(0, 3);
 
   const milestones = [
     {
@@ -102,31 +96,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Dynamic Gallery from Admin Uploads */}
-      {uploadedGallery.length > 0 && (
-        <section className="mt-16">
-          <h2 className="font-serif text-3xl font-semibold text-cobalt-ink">
-            Inside {settings.companyName}
-          </h2>
-          <div className="mt-6 grid gap-5 sm:grid-cols-3">
-            {uploadedGallery.map((imgUrl, idx) => (
-              <div
-                key={`${imgUrl.slice(0, 40)}-${idx}`}
-                className="aspect-[4/3] overflow-hidden rounded-2xl border border-slate-rim bg-porcelain p-2"
-              >
-                <ShimmerImage
-                  src={imgUrl}
-                  alt={`${settings.companyName} upload ${idx + 1}`}
-                  loading="lazy"
-                  decoding="async"
-                  wrapperClassName="relative h-full w-full overflow-hidden rounded-xl"
-                  className="h-full w-full rounded-xl object-contain"
-                />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }
