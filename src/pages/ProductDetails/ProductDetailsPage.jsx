@@ -169,6 +169,16 @@ function ProductDetailsContent({ id }) {
 
           <div className="space-y-4">
             <div className="relative">
+              {activeMedia && (
+                <span
+                  aria-label={`Image ${safeIdx + 1} of ${mediaList.length}`}
+                  aria-live="polite"
+                  className="absolute right-3 top-3 z-10 rounded-full border border-slate-rim/70 bg-porcelain-light/85 px-2.5 py-1 text-xs font-semibold text-cobalt-ink shadow-sm backdrop-blur-sm"
+                >
+                  {safeIdx + 1} / {mediaList.length}
+                </span>
+              )}
+
               {isViewing3d && activeMedia ? (
                 <div
                   key={activeMedia.url}
