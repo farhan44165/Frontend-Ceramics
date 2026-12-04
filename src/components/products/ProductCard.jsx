@@ -139,20 +139,18 @@ function ProductCard({ product }) {
             />
           </Suspense>
         ) : mediaList.length > 0 ? (
-          <div className="relative h-full w-full overflow-hidden p-3">
-            <div
-              key={activeMedia?.id || activeMedia?.url}
-              className="ceramic-slide-fade absolute inset-3 flex items-center justify-center"
-            >
-              <ShimmerImage
-                src={activeMedia?.url}
-                alt={`${product.name} view ${safeIdx + 1}`}
-                loading="lazy"
-                decoding="async"
-                wrapperClassName="relative h-full w-full overflow-hidden rounded-xl"
-                className="h-full w-full rounded-xl object-contain transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-              />
-            </div>
+          <div
+            key={activeMedia?.id || activeMedia?.url}
+            className="ceramic-slide-fade absolute inset-0"
+          >
+            <ShimmerImage
+              src={activeMedia?.url}
+              alt={`${product.name} view ${safeIdx + 1}`}
+              loading="lazy"
+              decoding="async"
+              wrapperClassName="relative h-full w-full overflow-hidden"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            />
           </div>
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-porcelain px-3 text-center text-xs text-cobalt-ink-muted">
@@ -208,7 +206,7 @@ function ProductCard({ product }) {
               type="button"
               onClick={handlePrevMedia}
               aria-label="Previous photo"
-              className="absolute left-2.5 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-rim bg-porcelain-light/95 text-sm font-semibold text-cobalt-ink opacity-90 shadow-sm backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:border-azure-glaze hover:bg-azure-glaze hover:text-white focus-visible:opacity-100 sm:flex md:opacity-0 md:group-hover:opacity-100"
+              className="absolute left-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-transparent bg-transparent text-sm font-semibold text-cobalt-ink/70 opacity-90 shadow-none backdrop-blur-sm transition-all duration-200 hover:scale-110 focus-visible:opacity-100 sm:border-slate-rim sm:bg-porcelain-light/95 sm:text-cobalt-ink sm:shadow-sm sm:hover:border-azure-glaze sm:hover:bg-azure-glaze sm:hover:text-white md:opacity-0 md:group-hover:opacity-100"
             >
               ‹
             </button>
@@ -216,7 +214,7 @@ function ProductCard({ product }) {
               type="button"
               onClick={handleNextMedia}
               aria-label="Next photo"
-              className="absolute right-2.5 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-rim bg-porcelain-light/95 text-sm font-semibold text-cobalt-ink opacity-90 shadow-sm backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:border-azure-glaze hover:bg-azure-glaze hover:text-white focus-visible:opacity-100 sm:flex md:opacity-0 md:group-hover:opacity-100"
+              className="absolute right-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-transparent bg-transparent text-sm font-semibold text-cobalt-ink/70 opacity-90 shadow-none backdrop-blur-sm transition-all duration-200 hover:scale-110 focus-visible:opacity-100 sm:border-slate-rim sm:bg-porcelain-light/95 sm:text-cobalt-ink sm:shadow-sm sm:hover:border-azure-glaze sm:hover:bg-azure-glaze sm:hover:text-white md:opacity-0 md:group-hover:opacity-100"
             >
               ›
             </button>
@@ -225,16 +223,7 @@ function ProductCard({ product }) {
 
         {/* Subtle indicator dots when multiple items exist */}
         {mediaList.length > 1 && (
-          <div className="pointer-events-none absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-slate-rim/60 bg-porcelain-light/90 px-2.5 py-1 shadow-sm backdrop-blur-sm sm:pointer-events-auto">
-            {mediaList.map((m, idx) => (
-              <span
-                key={`mobile-${m.id || idx}`}
-                aria-hidden="true"
-                className={`h-1.5 rounded-full sm:hidden ${
-                  idx === safeIdx ? 'w-4 bg-azure-glaze' : 'w-1.5 bg-slate-rim'
-                }`}
-              />
-            ))}
+          <div className="pointer-events-none absolute bottom-2.5 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-1.5 rounded-full border border-slate-rim/60 bg-porcelain-light/90 px-2.5 py-1 shadow-sm backdrop-blur-sm sm:pointer-events-auto sm:flex">
             {mediaList.map((m, idx) => (
               <button
                 key={`desktop-${m.id || idx}`}

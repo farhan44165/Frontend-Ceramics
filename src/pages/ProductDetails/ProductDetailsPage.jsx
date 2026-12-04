@@ -200,7 +200,7 @@ function ProductDetailsContent({ id }) {
               ) : (
                 <div
                   key={activeMedia?.url || 'empty-product-media'}
-                  className={`flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-3xl border border-slate-rim bg-porcelain p-3 shadow-warm ${
+                  className={`flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-3xl border border-slate-rim bg-porcelain shadow-warm ${
                     mediaDirection === 'next'
                       ? 'ceramic-slide-fade-next'
                       : 'ceramic-slide-fade-prev'
@@ -212,9 +212,9 @@ function ProductDetailsContent({ id }) {
                       alt={`${product.name} view ${safeIdx + 1}`}
                       loading="eager"
                       decoding="async"
-                      wrapperClassName="relative h-full w-full overflow-hidden rounded-2xl"
-                      shimmerClassName="rounded-2xl"
-                      className="h-full w-full rounded-2xl object-contain"
+                      wrapperClassName="relative h-full w-full overflow-hidden"
+                      shimmerClassName=""
+                      className="h-full w-full object-cover"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center rounded-2xl bg-porcelain-light text-sm text-cobalt-ink-muted">
@@ -230,7 +230,7 @@ function ProductDetailsContent({ id }) {
                     type="button"
                     onClick={handlePrevMedia}
                     aria-label="Previous product view"
-                    className="absolute left-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-rim bg-porcelain-light/95 text-sm font-semibold text-cobalt-ink shadow-sm backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:border-azure-glaze hover:bg-azure-glaze hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azure-glaze sm:left-3 sm:h-9 sm:w-9"
+                    className="absolute left-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-transparent bg-transparent text-sm font-semibold text-cobalt-ink/70 shadow-none backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:text-cobalt-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azure-glaze sm:left-3 sm:h-9 sm:w-9"
                   >
                     ‹
                   </button>
@@ -238,7 +238,7 @@ function ProductDetailsContent({ id }) {
                     type="button"
                     onClick={handleNextMedia}
                     aria-label="Next product view"
-                    className="absolute right-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-slate-rim bg-porcelain-light/95 text-sm font-semibold text-cobalt-ink shadow-sm backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:border-azure-glaze hover:bg-azure-glaze hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azure-glaze sm:right-3 sm:h-9 sm:w-9"
+                    className="absolute right-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-transparent bg-transparent text-sm font-semibold text-cobalt-ink/70 shadow-none backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:text-cobalt-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azure-glaze sm:right-3 sm:h-9 sm:w-9"
                   >
                     ›
                   </button>
@@ -246,52 +246,6 @@ function ProductDetailsContent({ id }) {
               )}
             </div>
 
-            {mediaList.length > 1 && (
-              <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-                {mediaList.map((item, idx) => (
-                  <button
-                    key={item.id || `${item.url}-${idx}`}
-                    type="button"
-                    onClick={() => {
-                      setMediaDirection(idx >= safeIdx ? 'next' : 'prev');
-                      setSelectedIdx(idx);
-                    }}
-                    className={`relative aspect-[4/3] overflow-hidden rounded-2xl border-2 bg-porcelain p-1 transition ${
-                      idx === safeIdx
-                        ? 'border-azure-glaze shadow'
-                        : 'border-slate-rim/60 opacity-80 hover:opacity-100'
-                    }`}
-                  >
-                    {item.type === 'glb' ? (
-                      <div className="flex h-full w-full flex-col items-center justify-center rounded-xl bg-porcelain-light px-1 text-center">
-                        <span className="rounded-full bg-azure-glaze px-2 py-0.5 text-[10px] font-bold text-white">
-                          3D GLB
-                        </span>
-                        <span className="mt-1 text-[10px] font-medium text-cobalt-ink-muted">
-                          Model #{idx + 1}
-                        </span>
-                      </div>
-                    ) : (
-                      <>
-                        <ShimmerImage
-                          src={item.url}
-                          alt={`${product.name} thumbnail ${idx + 1}`}
-                          loading="lazy"
-                          decoding="async"
-                          wrapperClassName="relative h-full w-full overflow-hidden rounded-xl"
-                          className="h-full w-full rounded-xl object-contain"
-                        />
-                        {item.type === 'image3d' && (
-                          <span className="absolute left-1.5 top-1.5 rounded-full bg-azure-glaze px-1.5 py-0.5 text-[9px] font-bold text-white">
-                            3D
-                          </span>
-                        )}
-                      </>
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
         </div>
 
