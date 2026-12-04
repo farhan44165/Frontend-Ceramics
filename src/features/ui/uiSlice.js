@@ -1,5 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { DEFAULT_SITE_SETTINGS } from '../../data/seedData';
+import { FRONTEND_SITE_SETTINGS } from '../../data/frontendSiteSettings';
 import publishedStore from '../../data/publishedStore.json';
 import { idbSet } from '../../utils/idbStore';
 import {
@@ -9,7 +9,7 @@ import {
 } from '../../utils/localStorage';
 
 const baseSettings = {
-  ...DEFAULT_SITE_SETTINGS,
+  ...FRONTEND_SITE_SETTINGS,
   ...(publishedStore?.siteSettings || {}),
 };
 
@@ -50,9 +50,9 @@ const uiSlice = createSlice({
       persistSettings(next);
     },
     resetSiteSettings(state) {
-      state.siteSettings = DEFAULT_SITE_SETTINGS;
+      state.siteSettings = FRONTEND_SITE_SETTINGS;
       state.settingsError = null;
-      persistSettings(DEFAULT_SITE_SETTINGS);
+      persistSettings(FRONTEND_SITE_SETTINGS);
     },
     setChatOpen(state, action) {
       state.isChatOpen = Boolean(action.payload);

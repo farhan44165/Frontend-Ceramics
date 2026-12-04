@@ -7,6 +7,7 @@ import { hydrateMeetings } from './features/meetings/meetingsSlice';
 import { finishProductsHydration, hydrateProducts } from './features/products/productsSlice';
 import { hydrateSiteSettings } from './features/ui/uiSlice';
 import { FRONTEND_PRODUCTS } from './data/frontendCatalog';
+import { FRONTEND_SITE_SETTINGS } from './data/frontendSiteSettings';
 import { idbGet, idbSet } from './utils/idbStore';
 import { STORAGE_KEYS } from './utils/localStorage';
 import { getProductMediaList } from './utils/productMedia';
@@ -63,6 +64,17 @@ function hasUnavailableBackendMedia(products) {
   );
 }
 
+function hasUnavailableBackendSettings(settings) {
+  const mediaUrls = [
+    settings?.ceoVideoUrl,
+    settings?.ceoPosterUrl,
+    ...(Array.isArray(settings?.heroSlides)
+      ? settings.heroSlides.flatMap((slide) => [slide?.image, slide?.model3dUrl])
+      : []),
+  ];
+  return mediaUrls.some((url) => typeof url === 'string' && url.startsWith('/uploads/'));
+}
+
 async function hydrateInitialStores() {
   const [remoteProducts, remoteSettings, remoteMeetings, savedProducts, savedSettings] =
     await Promise.all([
@@ -113,8 +125,14 @@ async function hydrateInitialStores() {
   if (finalSettings) {
     store.dispatch(hydrateSiteSettings(finalSettings));
     void idbSet(STORAGE_KEYS.SITE_SETTINGS, finalSettings);
-  } else if (savedSettings && typeof savedSettings === 'object') {
+  } else if (
+    savedSettings &&
+    typeof savedSettings === 'object' &&
+    !hasUnavailableBackendSettings(savedSettings)
+  ) {
     store.dispatch(hydrateSiteSettings(savedSettings));
+  } else {
+    store.dispatch(hydrateSiteSettings(FRONTEND_SITE_SETTINGS));
   }
 
   if (Array.isArray(remoteMeetings)) {
