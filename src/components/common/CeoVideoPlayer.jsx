@@ -1,13 +1,48 @@
 /**
- * CEO Introduction Video Player.
- * Renders the Admin-uploaded video (stored in LocalStorage), falls back to the uploaded
- * CEO / studio photo if no video is present yet, or renders a studio placeholder.
+ * Shows the studio photo and introduction video, with an option to render only the video.
  */
-export default function CeoVideoPlayer({ videoUrl, posterUrl, ceoName, ceoTitle }) {
+export default function CeoVideoPlayer({
+  videoUrl,
+  posterUrl,
+  ceoName,
+  ceoTitle,
+  showPhoto = true,
+}) {
   const hasVideo = Boolean(videoUrl && videoUrl.trim());
   const hasPoster = Boolean(posterUrl && posterUrl.trim());
 
-  if (!hasVideo && hasPoster) {
+  if (showPhoto && hasVideo && hasPoster) {
+    return (
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="overflow-hidden rounded-2xl border border-slate-rim bg-porcelain-light text-cobalt-ink shadow-warm">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-rim bg-porcelain px-4 py-2.5 text-xs">
+            <span className="font-semibold text-cobalt-ink">{ceoName}</span>
+            <span className="text-cobalt-ink-muted">Studio Photo</span>
+          </div>
+          <img
+            src={posterUrl}
+            alt={`${ceoName} — ${ceoTitle}`}
+            className="aspect-video w-full object-cover"
+          />
+        </div>
+        <div className="overflow-hidden rounded-2xl border border-slate-rim bg-porcelain-light text-cobalt-ink shadow-warm">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-rim bg-porcelain px-4 py-2.5 text-xs">
+            <span className="font-semibold text-cobalt-ink">{ceoName}</span>
+            <span className="text-cobalt-ink-muted">Studio Introduction</span>
+          </div>
+          <video
+            src={videoUrl}
+            controls
+            playsInline
+            preload="metadata"
+            className="aspect-video w-full bg-cobalt-ink object-contain"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (showPhoto && !hasVideo && hasPoster) {
     return (
       <div className="overflow-hidden rounded-2xl border border-slate-rim bg-porcelain-light text-cobalt-ink shadow-warm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-rim bg-porcelain px-4 py-2.5 text-xs">
@@ -48,18 +83,17 @@ export default function CeoVideoPlayer({ videoUrl, posterUrl, ceoName, ceoTitle 
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-rim bg-porcelain-light text-cobalt-ink shadow-warm">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-rim bg-porcelain-light text-cobalt-ink shadow-warm">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-rim bg-porcelain px-4 py-2.5 text-xs">
         <span className="font-semibold text-cobalt-ink">{ceoName}</span>
         <span className="text-cobalt-ink-muted">{ceoTitle}</span>
       </div>
       <video
         src={videoUrl}
-        poster={posterUrl || undefined}
         controls
         playsInline
-        preload="none"
-        className="aspect-video w-full bg-cobalt-ink object-contain"
+        preload="metadata"
+        className="aspect-video w-full bg-cobalt-ink object-contain lg:min-h-0 lg:flex-1 lg:aspect-auto"
       />
     </div>
   );

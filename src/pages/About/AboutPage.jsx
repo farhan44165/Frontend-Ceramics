@@ -1,6 +1,7 @@
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import CeoVideoPlayer from '../../components/common/CeoVideoPlayer';
+import ShimmerImage from '../../components/common/ShimmerImage';
 
 export default function AboutPage() {
   const settings = useSelector((state) => state.ui.siteSettings);
@@ -25,32 +26,48 @@ export default function AboutPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-azure-glaze">
-          Company Story
-        </p>
-        <h1 className="mt-2 font-serif text-4xl font-bold text-cobalt-ink sm:text-5xl">
-          Born from Earth, Shaped by Light
-        </h1>
-        <p className="mt-5 text-base leading-relaxed text-cobalt-ink-soft sm:text-lg">
-          {settings.storyIntro}
-        </p>
-        <p className="mt-4 text-sm leading-relaxed text-cobalt-ink-muted sm:text-base">
-          {settings.storyExtended}
-        </p>
+      <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className={`min-w-0 ${settings.ceoPosterUrl ? 'lg:col-span-8' : 'lg:col-span-12'}`}>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-azure-glaze">
+            Company Story
+          </p>
+          <h1 className="mt-2 font-serif text-4xl font-bold text-cobalt-ink sm:text-5xl">
+            Born from Earth, Shaped by Light
+          </h1>
+          <p className="mt-5 text-base leading-relaxed text-cobalt-ink-soft sm:text-lg">
+            {settings.storyIntro}
+          </p>
+          <p className="mt-4 text-sm leading-relaxed text-cobalt-ink-muted sm:text-base">
+            {settings.storyExtended}
+          </p>
+        </div>
+        {settings.ceoPosterUrl && (
+          <div className="mx-auto aspect-[4/5] w-full max-w-[320px] min-w-0 overflow-hidden rounded-3xl border border-slate-rim bg-porcelain shadow-warm lg:col-span-4 lg:ml-auto lg:mr-0 lg:max-w-[280px]">
+            <ShimmerImage
+              src={settings.ceoPosterUrl}
+              alt={`${settings.ceoName} in the ${settings.companyName} studio`}
+              loading="lazy"
+              decoding="async"
+              wrapperClassName="relative h-full w-full overflow-hidden"
+              shimmerClassName="rounded-3xl"
+              className="h-full w-full object-cover"
+            />
+          </div>
+        )}
       </div>
 
-      {/* CEO Introduction Video */}
-      <section className="mt-12 grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+      {/* CEO Introduction Video and Founder Message */}
+      <section className="mt-12 grid items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
         <div className="min-w-0 lg:col-span-7">
           <CeoVideoPlayer
             videoUrl={settings.ceoVideoUrl}
             posterUrl={settings.ceoPosterUrl}
             ceoName={settings.ceoName}
             ceoTitle={settings.ceoTitle}
+            showPhoto={false}
           />
         </div>
-        <div className="min-w-0 rounded-3xl border border-slate-rim bg-porcelain p-6 shadow-warm sm:p-7 lg:col-span-5">
+        <div className="h-full min-w-0 rounded-3xl border border-slate-rim bg-porcelain p-6 shadow-warm sm:p-7 lg:col-span-5">
           <span className="text-xs font-semibold uppercase tracking-[0.18em] text-azure-glaze">
             Message From Our Founder
           </span>
