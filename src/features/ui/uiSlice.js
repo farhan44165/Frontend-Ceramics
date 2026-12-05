@@ -2,16 +2,20 @@ import { createSlice } from '@reduxjs/toolkit';
 import { FRONTEND_SITE_SETTINGS } from '../../data/frontendSiteSettings';
 import publishedStore from '../../data/publishedStore.json';
 import { idbSet } from '../../utils/idbStore';
+import { withAvailableSiteSettingsMedia } from '../../utils/siteSettingsMedia';
 import {
   loadVersionedStorage,
   saveToStorage,
   STORAGE_KEYS,
 } from '../../utils/localStorage';
 
-const baseSettings = {
-  ...FRONTEND_SITE_SETTINGS,
-  ...(publishedStore?.siteSettings || {}),
-};
+const baseSettings = withAvailableSiteSettingsMedia(
+  {
+    ...FRONTEND_SITE_SETTINGS,
+    ...(publishedStore?.siteSettings || {}),
+  },
+  FRONTEND_SITE_SETTINGS
+);
 
 const loadedSettings = loadVersionedStorage(
   STORAGE_KEYS.SITE_SETTINGS,
@@ -20,7 +24,10 @@ const loadedSettings = loadVersionedStorage(
   baseSettings
 );
 
-const initialSettings = { ...baseSettings, ...(loadedSettings || {}) };
+const initialSettings = withAvailableSiteSettingsMedia(
+  { ...baseSettings, ...(loadedSettings || {}) },
+  baseSettings
+);
 
 function persistSettings(settings) {
   void idbSet(STORAGE_KEYS.SITE_SETTINGS, settings);

@@ -11,6 +11,10 @@ import { FRONTEND_SITE_SETTINGS } from './data/frontendSiteSettings';
 import { idbGet, idbSet } from './utils/idbStore';
 import { STORAGE_KEYS } from './utils/localStorage';
 import { getProductMediaList } from './utils/productMedia';
+import {
+  isUnavailableBackendMediaUrl,
+  withAvailableSiteSettingsMedia,
+} from './utils/siteSettingsMedia';
 import { registerServiceWorker } from './utils/registerSW';
 import './index.css';
 import App from './App.jsx';
@@ -60,19 +64,8 @@ function hasUploadedSettingsMedia(s) {
 
 function hasUnavailableBackendMedia(products) {
   return products.some((product) =>
-    getProductMediaList(product).some((media) => media.url.startsWith('/uploads/'))
+    getProductMediaList(product).some((media) => isUnavailableBackendMediaUrl(media.url))
   );
-}
-
-function hasUnavailableBackendSettings(settings) {
-  const mediaUrls = [
-    settings?.ceoVideoUrl,
-    settings?.ceoPosterUrl,
-    ...(Array.isArray(settings?.heroSlides)
-      ? settings.heroSlides.flatMap((slide) => [slide?.image, slide?.model3dUrl])
-      : []),
-  ];
-  return mediaUrls.some((url) => typeof url === 'string' && url.startsWith('/uploads/'));
 }
 
 async function hydrateInitialStores() {
@@ -123,14 +116,12 @@ async function hydrateInitialStores() {
   }
 
   if (finalSettings) {
-    store.dispatch(hydrateSiteSettings(finalSettings));
-    void idbSet(STORAGE_KEYS.SITE_SETTINGS, finalSettings);
-  } else if (
-    savedSettings &&
-    typeof savedSettings === 'object' &&
-    !hasUnavailableBackendSettings(savedSettings)
-  ) {
-    store.dispatch(hydrateSiteSettings(savedSettings));
+    const availableSettings = withAvailableSiteSettingsMedia(finalSettings, FRONTEND_SITE_SETTINGS);
+    store.dispatch(hydrateSiteSettings(availableSettings));
+    void idbSet(STORAGE_KEYS.SITE_SETTINGS, availableSettings);
+  } else if (savedSettings && typeof savedSettings === 'object') {
+    const availableSettings = withAvailableSiteSettingsMedia(savedSettings, FRONTEND_SITE_SETTINGS);
+    store.dispatch(hydrateSiteSettings(availableSettings));
   } else {
     store.dispatch(hydrateSiteSettings(FRONTEND_SITE_SETTINGS));
   }
