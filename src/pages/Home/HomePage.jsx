@@ -46,7 +46,7 @@ export default function HomePage() {
           backgroundSize: 'cover',
         }}
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-12">
           <div className="min-w-0 lg:col-span-6">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-azure-glaze-hover">
               {settings.tagline}
@@ -108,7 +108,7 @@ export default function HomePage() {
                       <Suspense
                         fallback={
                           <Scene3DLoader
-                            className="h-[300px] w-full sm:h-[400px]"
+                            className="h-[260px] w-full sm:h-[330px]"
                             label="Loading 3D ceramic..."
                           />
                         }
@@ -120,7 +120,8 @@ export default function HomePage() {
                           model3dUrl={isGlbSlide ? glbSrc : ''}
                           image3dUrl={isGlbSlide ? '' : currentSlide.image}
                           productName={currentSlide.title || settings.companyName}
-                          className="h-[300px] w-full sm:h-[400px]"
+                          modelScale={0.88}
+                          className="h-[260px] w-full sm:h-[330px]"
                         />
                       </Suspense>
                     );
@@ -169,18 +170,18 @@ export default function HomePage() {
                         </button>
                       </div>
                     )}
-                    </div>
+                  </div>
                 </div>
               ) : (
                 <Suspense
                   fallback={
                     <Scene3DLoader
-                      className="h-[300px] w-full sm:h-[400px]"
+                      className="h-[260px] w-full sm:h-[330px]"
                       label="Loading 3D studio..."
                     />
                   }
                 >
-                  <CeramicScene3D mode="trio" className="h-[300px] w-full sm:h-[400px]" />
+                  <CeramicScene3D mode="trio" className="h-[260px] w-full sm:h-[330px]" />
                 </Suspense>
               )}
             </div>

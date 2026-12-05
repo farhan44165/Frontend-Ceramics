@@ -220,7 +220,7 @@ function CeramicVessel({
 /**
  * Renders an already-parsed glTF scene, safely auto-centered and auto-scaled to fit the frame.
  */
-function ParsedModelMesh({ scene, onMeasure, autoSpin = true }) {
+function ParsedModelMesh({ scene, onMeasure, autoSpin = true, modelScale = 1 }) {
   const groupRef = useRef(null);
   const { scaleFactor, centerOffset } = useMemo(() => {
     scene.traverse((child) => {
@@ -240,7 +240,8 @@ function ParsedModelMesh({ scene, onMeasure, autoSpin = true }) {
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
     const maxDim = Math.max(size.x, size.y, size.z);
-    const factor = Number.isFinite(maxDim) && maxDim > 0.0001 ? 2.05 / maxDim : 1;
+    const factor =
+      (Number.isFinite(maxDim) && maxDim > 0.0001 ? 2.05 / maxDim : 1) * modelScale;
 
     const ox = Number.isFinite(center.x) ? -center.x * factor : 0;
     const oy = Number.isFinite(center.y) ? -center.y * factor + 0.06 : 0;
@@ -251,7 +252,7 @@ function ParsedModelMesh({ scene, onMeasure, autoSpin = true }) {
       centerOffset: [ox, oy, oz],
       scaledHeight: Number.isFinite(size.y) ? size.y * factor : 1.5,
     };
-  }, [scene]);
+  }, [scene, modelScale]);
 
   useEffect(() => {
     if (onMeasure) {
@@ -358,6 +359,7 @@ export default function CeramicScene3D({
   model3dUrl = '',
   image3dUrl = '',
   productName = '',
+  modelScale = 1,
   shape = 'amphora',
   color = '#1C99ED',
   compact = false,
@@ -584,7 +586,12 @@ export default function CeramicScene3D({
             </Float>
           ) : useUploadedGlb && loadedScene ? (
             <Float speed={1.1} rotationIntensity={0.08} floatIntensity={0.12}>
-              <ParsedModelMesh scene={loadedScene} onMeasure={setShadowY} autoSpin={animateScene} />
+              <ParsedModelMesh
+                scene={loadedScene}
+                onMeasure={setShadowY}
+                autoSpin={animateScene}
+                modelScale={modelScale}
+              />
             </Float>
           ) : (
             <Float speed={1.4} rotationIntensity={0.16} floatIntensity={0.22}>
