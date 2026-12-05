@@ -1,10 +1,10 @@
 import ceoPosterUrl from '../assets/CEO.jpeg';
 import ceoVideoUrl from '../assets/video.mp4';
-import classicRedMugUrl from '../../backend/uploads/models/classic_red_coffee_mug-mx7q3amm-18al.glb?url';
-import coffeeCupUrl from '../../backend/uploads/models/coffee_cup-mx7q3anb-jgqe.glb?url';
+import classicRedMugUrl from '../../backend/uploads/models/classic_red_coffee_mug-mx8x4397-leqo.glb?url';
+import coffeeCupUrl from '../../backend/uploads/models/coffee_cup-mx8x43a9-0o5r.glb?url';
 import cupUrl from '../../backend/uploads/models/cup-1-mx8x43ar-mdqe.glb?url';
-import sovietMugUrl from '../../backend/uploads/models/soviet_mug-mx7q3ano-gmko.glb?url';
-import christmasMugUrl from '../../backend/uploads/models/spode_-_christmas_mug-mx7q3ao0-18qr.glb?url';
+import sovietMugUrl from '../../backend/uploads/models/soviet_mug-mx8x43ko-516e.glb?url';
+import christmasMugUrl from '../../backend/uploads/models/spode_-_christmas_mug-mx8x43lg-ypr7.glb?url';
 import { DEFAULT_SITE_SETTINGS } from './seedData';
 
 export const FRONTEND_SITE_SETTINGS = {
