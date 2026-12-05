@@ -16,20 +16,19 @@ export default function HomePage() {
   const displayProducts = products.slice(0, 4);
   const slides = Array.isArray(settings.heroSlides) ? settings.heroSlides.slice(0, 10) : [];
   const intervalMs = Math.max(1500, (Number(settings.heroSlideIntervalSec) || 4) * 1000);
-  const has3dSlides = slides.some((slide) => slide?.type === 'glb' || Boolean(slide?.model3dUrl));
 
   const [activeSlide, setActiveSlide] = useState(0);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (paused || slides.length <= 1 || has3dSlides) return undefined;
+    if (paused || slides.length <= 1) return undefined;
     const timer = window.setInterval(() => {
       if (!document.hidden) {
         setActiveSlide((prev) => (prev + 1) % slides.length);
       }
     }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [paused, slides.length, intervalMs, has3dSlides]);
+  }, [paused, slides.length, intervalMs]);
 
   const safeSlideIdx = slides.length > 0 ? activeSlide % slides.length : 0;
   const currentSlide = slides[safeSlideIdx];

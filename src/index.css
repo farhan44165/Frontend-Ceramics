@@ -90,11 +90,13 @@
     animation: azure-shimmer 1.6s linear infinite;
   }
 
-  .ceramic-slide-fade {
-    animation: ceramic-slide-enter 700ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
-    transition:
-      opacity 1500ms cubic-bezier(0.4, 0, 0.2, 1),
-      transform 1600ms cubic-bezier(0.4, 0, 0.2, 1);
+  .ceramic-photo-crossfade-in {
+    animation: ceramic-photo-fade-in 900ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    will-change: opacity, transform;
+  }
+
+  .ceramic-photo-crossfade-out {
+    animation: ceramic-photo-fade-out 900ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
     will-change: opacity, transform;
   }
 
@@ -116,14 +118,25 @@
   }
 }
 
-@keyframes ceramic-slide-enter {
+@keyframes ceramic-photo-fade-in {
   from {
-    opacity: 0;
-    transform: translateX(12px) scale(0.99);
+    opacity: 0.15;
+    transform: scale(1.025);
   }
   to {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: scale(1);
+  }
+}
+
+@keyframes ceramic-photo-fade-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.99);
   }
 }
 
@@ -193,12 +206,15 @@
   .shimmer-porcelain {
     background: #D3E1EC;
   }
-  .ceramic-slide-fade,
   .btn-primary::after {
     transition: none;
   }
-  .ceramic-slide-fade {
+  .ceramic-photo-crossfade-in,
+  .ceramic-photo-crossfade-out {
     animation: none;
+  }
+  .ceramic-photo-crossfade-out {
+    display: none;
   }
 }
 

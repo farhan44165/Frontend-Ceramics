@@ -9,18 +9,12 @@ export default function ProductCardSkeleton() {
         <div className="shimmer-porcelain h-full w-full rounded-xl" />
         <div className="shimmer-porcelain absolute left-3 top-3 h-5 w-10 rounded-full border border-slate-rim/60" />
         <div className="shimmer-porcelain absolute right-3 top-3 h-8 w-8 rounded-full border border-slate-rim/60" />
-        <div className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-slate-rim/50 bg-porcelain-light/90 px-2.5 py-1">
-          <span className="shimmer-porcelain h-1.5 w-4 rounded-full" />
-          <span className="shimmer-porcelain h-1.5 w-1.5 rounded-full" />
-          <span className="shimmer-porcelain h-1.5 w-1.5 rounded-full" />
-        </div>
       </div>
 
       {/* Metadata Placeholder */}
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-2">
           <div className="shimmer-porcelain h-3 w-24 rounded-full" />
-          <div className="shimmer-porcelain h-3 w-14 rounded-full" />
         </div>
 
         <div className="mt-2.5 flex items-start justify-between gap-3">

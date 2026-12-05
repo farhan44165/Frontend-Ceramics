@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { toggleFavorite } from '../../features/favorites/favoritesSlice';
@@ -15,17 +15,57 @@ function ProductCard({ product }) {
   const navigate = useNavigate();
   const isFavorite = useSelector((state) => state.favorites.ids.includes(product.id));
 
-  const mediaList = getProductMediaList(product);
+  const mediaList = useMemo(() => getProductMediaList(product), [product]);
+  const photoIndices = useMemo(
+    () => mediaList.reduce((indices, media, index) => {
+      if (media.type === 'image') indices.push(index);
+      return indices;
+    }, []),
+    [mediaList]
+  );
   const first3dIdx = mediaList.findIndex((m) => m.type === 'glb' || m.type === 'image3d');
   const has3d = first3dIdx !== -1;
-  const allStaticImages = mediaList.every((m) => m.type === 'image');
 
   const [activeIdx, setActiveIdx] = useState(0);
+  const [isStageHovered, setIsStageHovered] = useState(false);
+  const [previousImage, setPreviousImage] = useState(null);
   const pointerStartRef = useRef(null);
+  const transitionTimerRef = useRef(null);
 
   const safeIdx = mediaList.length > 0 ? activeIdx % mediaList.length : 0;
   const activeMedia = mediaList[safeIdx] || null;
   const isViewing3d = activeMedia?.type === 'glb' || activeMedia?.type === 'image3d';
+
+  const changeMedia = useCallback((nextIdx) => {
+    const nextMedia = mediaList[nextIdx];
+    if (activeMedia?.type === 'image' && nextMedia?.type === 'image' && activeMedia.url !== nextMedia.url) {
+      setPreviousImage(activeMedia);
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = window.setTimeout(() => setPreviousImage(null), 900);
+    } else {
+      window.clearTimeout(transitionTimerRef.current);
+      setPreviousImage(null);
+    }
+    setActiveIdx(nextIdx);
+  }, [activeMedia, mediaList]);
+
+  useEffect(() => () => window.clearTimeout(transitionTimerRef.current), []);
+
+  useEffect(() => {
+    if (photoIndices.length < 2 || activeMedia?.type !== 'image' || isStageHovered) {
+      return undefined;
+    }
+
+    const delayMs = 3500 + Math.random() * 6500;
+    const timer = window.setTimeout(() => {
+      const currentPhotoPosition = photoIndices.indexOf(safeIdx);
+      const nextPhotoPosition =
+        currentPhotoPosition === -1 ? 0 : (currentPhotoPosition + 1) % photoIndices.length;
+      changeMedia(photoIndices[nextPhotoPosition]);
+    }, delayMs);
+
+    return () => window.clearTimeout(timer);
+  }, [activeMedia?.type, changeMedia, isStageHovered, photoIndices, safeIdx]);
 
   const handleFavorite = (e) => {
     e.preventDefault();
@@ -47,12 +87,12 @@ function ProductCard({ product }) {
     if (isViewing3d) {
       const firstImg = mediaList.findIndex((m) => m.type === 'image');
       if (firstImg !== -1) {
-        setActiveIdx(firstImg);
+        changeMedia(firstImg);
       } else {
         navigate(`/products/${product.id}`);
       }
     } else {
-      setActiveIdx(first3dIdx);
+      changeMedia(first3dIdx);
     }
   };
 
@@ -70,8 +110,8 @@ function ProductCard({ product }) {
     const deltaY = e.clientY - start.y;
     if (Math.abs(deltaX) < 40 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
 
-    setActiveIdx((prev) =>
-      deltaX < 0 ? (prev + 1) % mediaList.length : (prev - 1 + mediaList.length) % mediaList.length
+    changeMedia(
+      deltaX < 0 ? (safeIdx + 1) % mediaList.length : (safeIdx - 1 + mediaList.length) % mediaList.length
     );
   };
 
@@ -83,14 +123,14 @@ function ProductCard({ product }) {
     e.preventDefault();
     e.stopPropagation();
     if (mediaList.length <= 1) return;
-    setActiveIdx((prev) => (prev - 1 + mediaList.length) % mediaList.length);
+    changeMedia((safeIdx - 1 + mediaList.length) % mediaList.length);
   };
 
   const handleNextMedia = (e) => {
     e.preventDefault();
     e.stopPropagation();
     if (mediaList.length <= 1) return;
-    setActiveIdx((prev) => (prev + 1) % mediaList.length);
+    changeMedia((safeIdx + 1) % mediaList.length);
   };
 
   const handleStageClick = (e) => {
@@ -113,6 +153,8 @@ function ProductCard({ product }) {
         onPointerDown={handleStagePointerDown}
         onPointerUp={handleStagePointerUp}
         onPointerCancel={handleStagePointerCancel}
+        onMouseEnter={() => setIsStageHovered(true)}
+        onMouseLeave={() => setIsStageHovered(false)}
         onClick={handleStageClick}
         className="relative flex aspect-[4/3] cursor-pointer items-center justify-center overflow-hidden bg-porcelain-light touch-pan-y"
       >
@@ -139,19 +181,29 @@ function ProductCard({ product }) {
             />
           </Suspense>
         ) : mediaList.length > 0 ? (
-          <div
-            key={activeMedia?.id || activeMedia?.url}
-            className="ceramic-slide-fade absolute inset-0"
-          >
-            <ShimmerImage
-              src={activeMedia?.url}
-              alt={`${product.name} view ${safeIdx + 1}`}
-              loading="lazy"
-              decoding="async"
-              wrapperClassName="relative h-full w-full overflow-hidden"
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-            />
-          </div>
+          <>
+            {previousImage && (
+              <img
+                src={previousImage.url}
+                alt=""
+                aria-hidden="true"
+                className="ceramic-photo-crossfade-out absolute inset-0 h-full w-full object-cover"
+              />
+            )}
+            <div
+              key={activeMedia?.id || activeMedia?.url}
+              className="ceramic-photo-crossfade-in absolute inset-0"
+            >
+              <ShimmerImage
+                src={activeMedia?.url}
+                alt={`${product.name} view ${safeIdx + 1}`}
+                loading="lazy"
+                decoding="async"
+                wrapperClassName="relative h-full w-full overflow-hidden"
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              />
+            </div>
+          </>
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-porcelain px-3 text-center text-xs text-cobalt-ink-muted">
             No media uploaded
@@ -206,7 +258,7 @@ function ProductCard({ product }) {
               type="button"
               onClick={handlePrevMedia}
               aria-label="Previous photo"
-              className="absolute left-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-transparent bg-transparent text-sm font-semibold text-cobalt-ink/70 opacity-90 shadow-none backdrop-blur-sm transition-all duration-200 hover:scale-110 focus-visible:opacity-100 sm:border-slate-rim sm:bg-porcelain-light/95 sm:text-cobalt-ink sm:shadow-sm sm:hover:border-azure-glaze sm:hover:bg-azure-glaze sm:hover:text-white md:opacity-0 md:group-hover:opacity-100"
+              className="absolute left-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-transparent text-sm font-semibold text-cobalt-ink/75 opacity-90 shadow-none backdrop-blur-0 transition-all duration-200 hover:scale-110 hover:text-azure-glaze focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
             >
               ‹
             </button>
@@ -214,48 +266,19 @@ function ProductCard({ product }) {
               type="button"
               onClick={handleNextMedia}
               aria-label="Next photo"
-              className="absolute right-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-transparent bg-transparent text-sm font-semibold text-cobalt-ink/70 opacity-90 shadow-none backdrop-blur-sm transition-all duration-200 hover:scale-110 focus-visible:opacity-100 sm:border-slate-rim sm:bg-porcelain-light/95 sm:text-cobalt-ink sm:shadow-sm sm:hover:border-azure-glaze sm:hover:bg-azure-glaze sm:hover:text-white md:opacity-0 md:group-hover:opacity-100"
+              className="absolute right-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-transparent text-sm font-semibold text-cobalt-ink/75 opacity-90 shadow-none backdrop-blur-0 transition-all duration-200 hover:scale-110 hover:text-azure-glaze focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
             >
               ›
             </button>
           </>
         )}
 
-        {/* Subtle indicator dots when multiple items exist */}
-        {mediaList.length > 1 && (
-          <div className="pointer-events-none absolute bottom-2.5 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-1.5 rounded-full border border-slate-rim/60 bg-porcelain-light/90 px-2.5 py-1 shadow-sm backdrop-blur-sm sm:pointer-events-auto sm:flex">
-            {mediaList.map((m, idx) => (
-              <button
-                key={`desktop-${m.id || idx}`}
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setActiveIdx(idx);
-                }}
-                aria-label={`View media ${idx + 1}`}
-                className={`hidden h-1.5 rounded-full transition-all duration-300 sm:block ${
-                  idx === safeIdx ? 'w-4 bg-azure-glaze' : 'w-1.5 bg-slate-rim hover:bg-cobalt-ink-muted'
-                }`}
-              />
-            ))}
-          </div>
-        )}
       </div>
 
       {/* Product Metadata & Link */}
       <Link to={`/products/${product.id}`} className="flex flex-1 flex-col p-3 sm:p-5">
         <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-azure-glaze sm:text-[11px]">
           <span>{product.category}</span>
-          {mediaList.length > 1 ? (
-            <span className="hidden font-medium normal-case tracking-normal text-cobalt-ink-muted sm:inline">
-              {allStaticImages ? `${mediaList.length} photos` : `${mediaList.length} views`}
-            </span>
-          ) : isViewing3d ? (
-            <span className="hidden font-medium normal-case tracking-normal text-cobalt-ink-muted sm:inline">
-              {activeMedia.type === 'glb' ? 'Interactive 3D' : '3D Tilt View'}
-            </span>
-          ) : null}
         </div>
 
         <div className="mt-1 flex items-start justify-between gap-3">
