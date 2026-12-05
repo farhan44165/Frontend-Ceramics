@@ -560,38 +560,52 @@
     "ceoPosterUrl": "/uploads/images/whatsapp-image-2026-12-03-at-12-50-04-pm-mx7q3ofp-fbhd.jpg",
     "heroSlides": [
       {
-        "id": "slide-mx7q3amq-0",
+        "id": "slide-mx9tht3t-5",
         "type": "glb",
-        "title": "classic_red_coffee_mug",
-        "model3dUrl": "/uploads/models/classic_red_coffee_mug-mx7q3amm-18al.glb",
+        "title": "Shining_Mug",
+        "model3dUrl": "/uploads/models/shining_mug-mx9tht3m-ar5p.glb",
         "image": ""
       },
       {
-        "id": "slide-mx7q3ang-1",
+        "id": "slide-mx9tiypr-0",
         "type": "glb",
         "title": "coffee_cup",
-        "model3dUrl": "/uploads/models/coffee_cup-mx7q3anb-jgqe.glb",
+        "model3dUrl": "/uploads/models/coffee_cup-mx9tiypj-8351.glb",
         "image": ""
       },
       {
-        "id": "slide-mx7q3as2-2",
+        "id": "slide-mx9tj83u-0",
         "type": "glb",
-        "title": "cup",
-        "model3dUrl": "/uploads/models/cup-mx7q3arq-2ly8.glb",
+        "title": "christmas_mug",
+        "model3dUrl": "/uploads/models/christmas_mug-mx9tj83q-2z2m.glb",
         "image": ""
       },
       {
-        "id": "slide-mx7q3ant-4",
+        "id": "slide-mx9tj83g-1",
         "type": "glb",
-        "title": "soviet_mug",
-        "model3dUrl": "/uploads/models/soviet_mug-mx7q3ano-gmko.glb",
+        "title": "mug",
+        "model3dUrl": "/uploads/models/mug-mx9tj83b-tw7f.glb",
         "image": ""
       },
       {
-        "id": "slide-mx7q3ao3-5",
+        "id": "slide-mx9tj845-2",
         "type": "glb",
-        "title": "spode_-_christmas_mug",
-        "model3dUrl": "/uploads/models/spode_-_christmas_mug-mx7q3ao0-18qr.glb",
+        "title": "mug_-_cup",
+        "model3dUrl": "/uploads/models/mug_-_cup-mx9tj840-kanj.glb",
+        "image": ""
+      },
+      {
+        "id": "slide-mx9tj83d-3",
+        "type": "glb",
+        "title": "Red_Coffee_Mug",
+        "model3dUrl": "/uploads/models/red_coffee_mug-mx9tj838-uj7k.glb",
+        "image": ""
+      },
+      {
+        "id": "slide-mx9tj83b-4",
+        "type": "glb",
+        "title": "umamusume_white_coffee_mug",
+        "model3dUrl": "/uploads/models/umamusume_white_coffee_mug-mx9tj836-2dq5.glb",
         "image": ""
       }
     ],

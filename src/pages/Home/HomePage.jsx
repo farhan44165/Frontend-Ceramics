@@ -37,7 +37,15 @@ export default function HomePage() {
   return (
     <div className="overflow-x-hidden bg-porcelain-light text-cobalt-ink">
       {/* Hero Section with Left Description & Right 3D Images */}
-      <section className="border-b border-slate-rim bg-mist-wall">
+      <section
+        className="relative isolate border-b border-slate-rim"
+        style={{
+          backgroundImage:
+            "linear-gradient(90deg, rgba(248,251,255,0.92) 0%, rgba(248,251,255,0.72) 48%, rgba(12,38,78,0.38) 100%), url('/images/glossy-blue-ceramic-waves.png')",
+          backgroundPosition: 'center 72%',
+          backgroundSize: 'cover',
+        }}
+      >
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
           <div className="min-w-0 lg:col-span-6">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-azure-glaze-hover">
@@ -118,53 +126,50 @@ export default function HomePage() {
                     );
                   })()}
 
-                  {(slides.length > 1 || currentSlide.title) && (
-                    <div className="flex items-center justify-between gap-3 px-2 pb-1">
-                      <p className="truncate text-xs font-medium text-cobalt-ink-soft">
-                        {currentSlide.title || `${settings.companyName} Showcase`}
-                      </p>
+                  <div className="flex items-center justify-between gap-3 px-2 pb-1">
+                    <p className="truncate rounded-full border border-slate-rim bg-porcelain-light/95 px-3 py-1 text-[11px] font-medium text-cobalt-ink-soft shadow-sm">
+                      Drag to rotate · Scroll to zoom 3D model
+                    </p>
+                    {slides.length > 1 && (
+                      <div className="flex shrink-0 items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveSlide((prev) => (prev - 1 + slides.length) % slides.length)
+                          }
+                          aria-label="Previous 3D image"
+                          className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-rim bg-porcelain-light text-xs font-semibold text-cobalt-ink transition hover:border-azure-glaze hover:bg-azure-glaze hover:text-white"
+                        >
+                          ‹
+                        </button>
 
-                      {slides.length > 1 && (
-                        <div className="flex shrink-0 items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setActiveSlide((prev) => (prev - 1 + slides.length) % slides.length)
-                            }
-                            aria-label="Previous 3D image"
-                            className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-rim bg-porcelain-light text-xs font-semibold text-cobalt-ink transition hover:border-azure-glaze hover:bg-azure-glaze hover:text-white"
-                          >
-                            ‹
-                          </button>
-
-                          <div className="flex items-center gap-1.5">
-                            {slides.map((slide, idx) => (
-                              <button
-                                key={slide.id || idx}
-                                type="button"
-                                aria-label={`Go to 3D image ${idx + 1}`}
-                                onClick={() => setActiveSlide(idx)}
-                                className={`h-1.5 rounded-full transition-all ${
-                                  idx === safeSlideIdx
-                                    ? 'w-5 bg-azure-glaze'
-                                    : 'w-1.5 bg-slate-rim hover:bg-cobalt-ink-muted'
-                                }`}
-                              />
-                            ))}
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => setActiveSlide((prev) => (prev + 1) % slides.length)}
-                            aria-label="Next 3D image"
-                            className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-rim bg-porcelain-light text-xs font-semibold text-cobalt-ink transition hover:border-azure-glaze hover:bg-azure-glaze hover:text-white"
-                          >
-                            ›
-                          </button>
+                        <div className="flex items-center gap-1.5">
+                          {slides.map((slide, idx) => (
+                            <button
+                              key={slide.id || idx}
+                              type="button"
+                              aria-label={`Go to 3D image ${idx + 1}`}
+                              onClick={() => setActiveSlide(idx)}
+                              className={`h-1.5 rounded-full transition-all ${
+                                idx === safeSlideIdx
+                                  ? 'w-5 bg-azure-glaze'
+                                  : 'w-1.5 bg-slate-rim hover:bg-cobalt-ink-muted'
+                              }`}
+                            />
+                          ))}
                         </div>
-                      )}
+
+                        <button
+                          type="button"
+                          onClick={() => setActiveSlide((prev) => (prev + 1) % slides.length)}
+                          aria-label="Next 3D image"
+                          className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-rim bg-porcelain-light text-xs font-semibold text-cobalt-ink transition hover:border-azure-glaze hover:bg-azure-glaze hover:text-white"
+                        >
+                          ›
+                        </button>
+                      </div>
+                    )}
                     </div>
-                  )}
                 </div>
               ) : (
                 <Suspense

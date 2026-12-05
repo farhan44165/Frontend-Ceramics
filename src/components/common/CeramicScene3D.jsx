@@ -345,11 +345,6 @@ function InteractiveImage3DStage({ imageUrl, altText, className, compact = false
         />
       </div>
 
-      {!compact && (
-        <div className="pointer-events-none absolute bottom-3 left-3 rounded-full border border-slate-rim bg-porcelain-light/95 px-3 py-1 text-[11px] font-medium text-cobalt-ink-soft shadow-sm">
-          Move cursor or tap to tilt 3D view
-        </div>
-      )}
     </div>
   );
 }
@@ -615,15 +610,6 @@ export default function CeramicScene3D({
             maxPolarAngle={Math.PI / 2}
           />
         </Canvas>
-        {!compact && (
-          <div className="pointer-events-none absolute bottom-3 left-3 rounded-full border border-slate-rim bg-porcelain-light/95 px-3 py-1 text-[11px] font-medium text-cobalt-ink-soft shadow-sm">
-            {useUploadedGlb
-              ? loadedScene
-                ? 'Drag to rotate · Scroll to zoom 3D model'
-                : 'Loading 3D model...'
-              : 'Drag to rotate 3D ceramic'}
-          </div>
-        )}
       </div>
     </WebGLErrorBoundary>
   );
