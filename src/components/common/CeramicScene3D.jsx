@@ -360,6 +360,7 @@ export default function CeramicScene3D({
   image3dUrl = '',
   productName = '',
   modelScale = 1,
+  onModelReady,
   shape = 'amphora',
   color = '#1C99ED',
   compact = false,
@@ -404,7 +405,12 @@ export default function CeramicScene3D({
   }, []);
 
   useEffect(() => {
-    if (!useUploadedGlb || !canUseWebGL || !isInViewport) return undefined;
+    if (!useUploadedGlb) return undefined;
+    if (!canUseWebGL) {
+      onModelReady?.(trimmedModelUrl);
+      return undefined;
+    }
+    if (!isInViewport) return undefined;
     if (completedGlbUrlRef.current === trimmedModelUrl) return undefined;
 
     let cancelled = false;
@@ -428,10 +434,12 @@ export default function CeramicScene3D({
               scene: null,
               error: '3D file contained no renderable scene.',
             });
+            onModelReady?.(trimmedModelUrl);
             return;
           }
           completedGlbUrlRef.current = trimmedModelUrl;
           setGlbState({ url: trimmedModelUrl, scene: gltf.scene, error: '' });
+          onModelReady?.(trimmedModelUrl);
         };
 
         const handleFailure = (err) => {
@@ -443,6 +451,7 @@ export default function CeramicScene3D({
               ? 'Could not load 3D model URL. Verify the URL is accessible and supports CORS, or upload a self-contained .glb file.'
               : rawMsg || 'Failed to parse the .glb / .gltf 3D file.';
           setGlbState({ url: trimmedModelUrl, scene: null, error: friendlyMsg });
+          onModelReady?.(trimmedModelUrl);
         };
 
         if (trimmedModelUrl.startsWith('data:')) {
@@ -474,6 +483,7 @@ export default function CeramicScene3D({
             scene: null,
             error: err?.message || 'Failed to initialize 3D model loader.',
           });
+          onModelReady?.(trimmedModelUrl);
         }
       }
     }
@@ -484,7 +494,7 @@ export default function CeramicScene3D({
       cancelled = true;
       abortController.abort();
     };
-  }, [useUploadedGlb, trimmedModelUrl, canUseWebGL, isInViewport]);
+  }, [useUploadedGlb, trimmedModelUrl, canUseWebGL, isInViewport, onModelReady]);
 
   if (mode !== 'trio' && model3dType === 'image3d' && image3dUrl) {
     return (

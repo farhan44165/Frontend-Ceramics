@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import Scene3DLoader from '../../components/common/Scene3DLoader';
@@ -19,19 +19,28 @@ export default function HomePage() {
 
   const [activeSlide, setActiveSlide] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [loadedModelUrl, setLoadedModelUrl] = useState('');
+  const safeSlideIdx = slides.length > 0 ? activeSlide % slides.length : 0;
+  const currentSlide = slides[safeSlideIdx];
+  const currentGlbSrc =
+    currentSlide?.model3dUrl ||
+    (/\.(glb|gltf)(\?.*)?$/i.test(currentSlide?.image || '') ||
+    (currentSlide?.image || '').startsWith('data:model/gltf')
+      ? currentSlide.image
+      : '');
+  const isGlbSlide = currentSlide?.type === 'glb' || Boolean(currentGlbSrc);
+  const currentModelReady = !isGlbSlide || !currentGlbSrc || loadedModelUrl === currentGlbSrc;
+  const handleModelReady = useCallback((url) => setLoadedModelUrl(url), []);
 
   useEffect(() => {
-    if (paused || slides.length <= 1) return undefined;
+    if (paused || slides.length <= 1 || !currentModelReady) return undefined;
     const timer = window.setInterval(() => {
       if (!document.hidden) {
         setActiveSlide((prev) => (prev + 1) % slides.length);
       }
     }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [paused, slides.length, intervalMs]);
-
-  const safeSlideIdx = slides.length > 0 ? activeSlide % slides.length : 0;
-  const currentSlide = slides[safeSlideIdx];
+  }, [paused, slides.length, intervalMs, currentModelReady]);
 
   return (
     <div className="overflow-x-hidden bg-porcelain-light text-cobalt-ink">
@@ -95,36 +104,26 @@ export default function HomePage() {
             <div className="rounded-3xl border border-slate-rim bg-porcelain p-2.5 shadow-warm sm:p-3">
               {slides.length > 0 && (currentSlide?.image || currentSlide?.model3dUrl) ? (
                 <div className="space-y-2.5">
-                  {(() => {
-                    const glbSrc =
-                      currentSlide.model3dUrl ||
-                      (/\.(glb|gltf)(\?.*)?$/i.test(currentSlide.image || '') ||
-                      (currentSlide.image || '').startsWith('data:model/gltf')
-                        ? currentSlide.image
-                        : '');
-                    const isGlbSlide = currentSlide.type === 'glb' || Boolean(glbSrc);
-                    return (
-                      <Suspense
-                        fallback={
-                          <Scene3DLoader
-                            className="h-[260px] w-full sm:h-[330px]"
-                            label="Loading 3D ceramic..."
-                          />
-                        }
-                      >
-                        <CeramicScene3D
-                          key={currentSlide.id || safeSlideIdx}
-                          mode="single"
-                          model3dType={isGlbSlide ? 'glb' : 'image3d'}
-                          model3dUrl={isGlbSlide ? glbSrc : ''}
-                          image3dUrl={isGlbSlide ? '' : currentSlide.image}
-                          productName={currentSlide.title || settings.companyName}
-                          modelScale={0.88}
-                          className="h-[260px] w-full sm:h-[330px]"
-                        />
-                      </Suspense>
-                    );
-                  })()}
+                  <Suspense
+                    fallback={
+                      <Scene3DLoader
+                        className="h-[260px] w-full sm:h-[330px]"
+                        label="Loading 3D ceramic..."
+                      />
+                    }
+                  >
+                    <CeramicScene3D
+                      key={currentSlide.id || safeSlideIdx}
+                      mode="single"
+                      model3dType={isGlbSlide ? 'glb' : 'image3d'}
+                      model3dUrl={isGlbSlide ? currentGlbSrc : ''}
+                      image3dUrl={isGlbSlide ? '' : currentSlide.image}
+                      productName={currentSlide.title || settings.companyName}
+                      modelScale={0.88}
+                      onModelReady={handleModelReady}
+                      className="h-[260px] w-full sm:h-[330px]"
+                    />
+                  </Suspense>
 
                   <div className="flex items-center justify-between gap-3 px-2 pb-1">
                     <p className="truncate rounded-full border border-slate-rim bg-porcelain-light/95 px-3 py-1 text-[11px] font-medium text-cobalt-ink-soft shadow-sm">
